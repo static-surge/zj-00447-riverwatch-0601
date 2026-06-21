@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0A3D62;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3A86FF;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="45" fill="url(#waveGradient)"/>
+  <path d="M20 55 Q35 45 50 55 Q65 65 80 55 L80 60 Q65 70 50 60 Q35 50 20 60 Z" fill="#F39C12"/>
+  <path d="M30 52 Q37 48 44 52" fill="none" stroke="#F39C12" stroke-width="2"/>
+  <path d="M55 52 Q62 48 69 52" fill="none" stroke="#F39C12" stroke-width="2"/>
+  <path d="M47 45 L47 40 L53 40 L53 45" fill="#F39C12"/>
+</svg>

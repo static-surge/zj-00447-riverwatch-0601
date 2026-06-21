@@ -1,0 +1,128 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-deep-blue: #0a3d62;
+  --color-ocean-blue: #1e6091;
+  --color-wave-blue: #3a86ff;
+  --color-safety-green: #27ae60;
+  --color-caution-yellow: #f39c12;
+  --color-warning-orange: #e67e22;
+  --color-danger-red: #e74c3c;
+  --color-stone-gray: #34495e;
+  --color-cream: #f8f9fa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Noto Sans SC", sans-serif;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e8f4f8 100%);
+  min-height: 100vh;
+}
+
+.font-display {
+  font-family: "ZCOOL QingKe HuangYou", cursive;
+}
+
+@keyframes wave {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.water-wave-bg {
+  background: linear-gradient(
+    -45deg,
+    rgba(58, 134, 255, 0.05) 0%,
+    rgba(30, 96, 145, 0.08) 25%,
+    rgba(10, 61, 98, 0.05) 50%,
+    rgba(58, 134, 255, 0.08) 75%,
+    rgba(30, 96, 145, 0.05) 100%
+  );
+  background-size: 400% 400%;
+  animation: wave 15s ease infinite;
+}
+
+.decorative-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%230A3D62' fill-opacity='0.03' d='M0,160L48,144C96,128,192,96,288,106.7C384,117,480,171,576,181.3C672,192,768,160,864,138.7C960,117,1056,107,1152,122.7C1248,139,1344,181,1392,202.7L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E")
+    no-repeat bottom;
+  background-size: cover;
+  pointer-events: none;
+}
+
+.card-shadow {
+  box-shadow: 0 4px 20px rgba(10, 61, 98, 0.08);
+}
+
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(10, 61, 98, 0.12);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #0a3d62 0%, #3a86ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c5c5c5;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+.pulse-animation {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.float-animation {
+  animation: float 6s ease-in-out infinite;
+}
