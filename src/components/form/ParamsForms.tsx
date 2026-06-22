@@ -135,28 +135,54 @@ interface AudienceFormProps {
 }
 
 export function AudienceForm({ params, onChange }: AudienceFormProps) {
-  const update = (field: keyof AudienceParams, value: number | string[]) => {
+  const update = (
+    field: keyof AudienceParams,
+    value: number | string[] | number[],
+  ) => {
     onChange({ ...params, [field]: value });
   };
 
-  const updateLocation = (index: number, value: string) => {
+  const updateChildLocation = (index: number, value: string) => {
     const newLocations = [...params.childAreaLocations];
     newLocations[index] = value;
     update("childAreaLocations", newLocations);
   };
 
-  const addLocation = () => {
+  const addChildLocation = () => {
     if (params.childAreaLocations.length < params.childAreaCount) {
       update("childAreaLocations", [...params.childAreaLocations, ""]);
     }
   };
 
-  const removeLocation = (index: number) => {
+  const removeChildLocation = (index: number) => {
     const newLocations = params.childAreaLocations.filter(
       (_, i) => i !== index,
     );
     update("childAreaLocations", newLocations);
   };
+
+  const updateElderlyLocation = (index: number, value: string) => {
+    const current = params.elderlyPassageLocations || [];
+    const newLocations = [...current];
+    newLocations[index] = value;
+    update("elderlyPassageLocations", newLocations);
+  };
+
+  const addElderlyLocation = () => {
+    const current = params.elderlyPassageLocations || [];
+    if (current.length < params.elderlyPassageCount) {
+      update("elderlyPassageLocations", [...current, ""]);
+    }
+  };
+
+  const removeElderlyLocation = (index: number) => {
+    const current = params.elderlyPassageLocations || [];
+    const newLocations = current.filter((_, i) => i !== index);
+    update("elderlyPassageLocations", newLocations);
+  };
+
+  const elderlyPassageCount = params.elderlyPassageCount ?? 0;
+  const elderlyPassageLocations = params.elderlyPassageLocations ?? [];
 
   return (
     <div className="space-y-4">
@@ -184,6 +210,26 @@ export function AudienceForm({ params, onChange }: AudienceFormProps) {
         </div>
         <div>
           <label className="block text-sm font-medium text-stone-gray mb-1.5">
+            老人通道数量
+          </label>
+          <input
+            type="number"
+            value={elderlyPassageCount}
+            onChange={(e) => {
+              const count = parseInt(e.target.value) || 0;
+              update("elderlyPassageCount", count);
+              const locations = elderlyPassageLocations.slice(0, count);
+              while (locations.length < count) {
+                locations.push("");
+              }
+              update("elderlyPassageLocations", locations);
+            }}
+            min="0"
+            className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-wave-blue/50 focus:border-wave-blue outline-none transition-all"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-stone-gray mb-1.5">
             靠岸点数量
           </label>
           <input
@@ -196,7 +242,7 @@ export function AudienceForm({ params, onChange }: AudienceFormProps) {
             className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-wave-blue/50 focus:border-wave-blue outline-none transition-all"
           />
         </div>
-        <div className="col-span-2">
+        <div>
           <label className="block text-sm font-medium text-stone-gray mb-1.5">
             最大观众密度 (人/㎡)
           </label>
@@ -214,14 +260,14 @@ export function AudienceForm({ params, onChange }: AudienceFormProps) {
       </div>
 
       {params.childAreaCount > 0 && (
-        <div className="space-y-3 mt-4">
+        <div className="space-y-3 mt-4 p-4 bg-safety-green/5 rounded-xl border border-safety-green/10">
           <div className="flex items-center justify-between">
-            <label className="block text-sm font-medium text-stone-gray">
-              儿童围观区位置
+            <label className="block text-sm font-medium text-deep-blue">
+              👶 儿童围观区位置
             </label>
             <button
               type="button"
-              onClick={addLocation}
+              onClick={addChildLocation}
               disabled={
                 params.childAreaLocations.length >= params.childAreaCount
               }
@@ -239,13 +285,54 @@ export function AudienceForm({ params, onChange }: AudienceFormProps) {
                 <input
                   type="text"
                   value={loc}
-                  onChange={(e) => updateLocation(index, e.target.value)}
+                  onChange={(e) => updateChildLocation(index, e.target.value)}
                   placeholder="如：上游观礼台右侧"
                   className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-wave-blue/50 focus:border-wave-blue outline-none transition-all text-sm"
                 />
                 <button
                   type="button"
-                  onClick={() => removeLocation(index)}
+                  onClick={() => removeChildLocation(index)}
+                  className="p-2 text-gray-400 hover:text-danger-red rounded-lg transition-colors"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {elderlyPassageCount > 0 && (
+        <div className="space-y-3 mt-4 p-4 bg-wave-blue/5 rounded-xl border border-wave-blue/10">
+          <div className="flex items-center justify-between">
+            <label className="block text-sm font-medium text-deep-blue">
+              👴 老人通道位置
+            </label>
+            <button
+              type="button"
+              onClick={addElderlyLocation}
+              disabled={elderlyPassageLocations.length >= elderlyPassageCount}
+              className="text-xs text-wave-blue hover:text-ocean-blue disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              + 添加通道
+            </button>
+          </div>
+          <div className="space-y-2">
+            {elderlyPassageLocations.map((loc, index) => (
+              <div key={index} className="flex items-center gap-2">
+                <span className="text-xs text-gray-400 w-16">
+                  通道 {index + 1}
+                </span>
+                <input
+                  type="text"
+                  value={loc}
+                  onChange={(e) => updateElderlyLocation(index, e.target.value)}
+                  placeholder="如：北岸观景区主通道"
+                  className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-wave-blue/50 focus:border-wave-blue outline-none transition-all text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeElderlyLocation(index)}
                   className="p-2 text-gray-400 hover:text-danger-red rounded-lg transition-colors"
                 >
                   ×

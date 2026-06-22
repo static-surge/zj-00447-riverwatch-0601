@@ -29,9 +29,12 @@ import TimeSlotHeatmap, {
 } from "./components/report/HeatmapChart";
 import {
   SummaryCards,
-  RecommendationsList,
   RestrictedAreasList,
   DataAnomaliesList,
+  CategorizedRecommendations,
+  AreaCrowdAssessmentsList,
+  RescueGapCard,
+  SectionTimeWindows,
 } from "./components/report/SummaryCards";
 
 function App() {
@@ -263,8 +266,19 @@ function App() {
                     restrictedAreas: report.restrictedAreas,
                     dataAnomalies: report.dataAnomalies,
                     recommendations: report.recommendations,
+                    areaCrowdAssessments: report.areaCrowdAssessments,
+                    rescueGap: report.rescueGap,
+                    sectionAssessments: report.sectionAssessments,
+                    categorizedRecommendations:
+                      report.categorizedRecommendations,
                   }}
                 />
+
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                  <SectionTimeWindows
+                    sectionAssessments={report.sectionAssessments || []}
+                  />
+                </div>
 
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                   <TimeSlotHeatmap assessments={report.timeSlotAssessments} />
@@ -301,6 +315,16 @@ function App() {
                 )}
 
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                  <AreaCrowdAssessmentsList
+                    assessments={report.areaCrowdAssessments}
+                  />
+                </div>
+
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                  <RescueGapCard rescueGap={report.rescueGap} />
+                </div>
+
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                   <DataAnomaliesList anomalies={report.dataAnomalies} />
                 </div>
 
@@ -309,7 +333,8 @@ function App() {
                 </div>
 
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                  <RecommendationsList
+                  <CategorizedRecommendations
+                    categorized={report.categorizedRecommendations}
                     recommendations={report.recommendations}
                   />
                 </div>

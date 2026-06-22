@@ -148,6 +148,9 @@ export function validateAudienceParams(
   if (params.childAreaCount < 0) {
     errors.push("儿童围观区数量不能为负数");
   }
+  if (params.elderlyPassageCount < 0) {
+    errors.push("老人通道数量不能为负数");
+  }
   if (params.dockingPoints < 0) {
     errors.push("靠岸点数量不能为负数");
   }
@@ -160,6 +163,14 @@ export function validateAudienceParams(
     params.childAreaLocations.length !== params.childAreaCount
   ) {
     warnings.push("儿童围观区位置信息不完整");
+  }
+
+  if (
+    params.elderlyPassageCount > 0 &&
+    (!params.elderlyPassageLocations ||
+      params.elderlyPassageLocations.length !== params.elderlyPassageCount)
+  ) {
+    warnings.push("老人通道位置信息不完整");
   }
 
   if (params.maxDensity > 1) {

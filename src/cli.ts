@@ -141,6 +141,11 @@ function parseArgs(): CliOptions {
         options.overrides.audienceParams!.childAreaCount = parseInt(next);
         i++;
         break;
+      case "--elderly-passage-count":
+        ensureAudienceOverrides(options);
+        options.overrides.audienceParams!.elderlyPassageCount = parseInt(next);
+        i++;
+        break;
       case "--docking-points":
         ensureAudienceOverrides(options);
         options.overrides.audienceParams!.dockingPoints = parseInt(next);
@@ -240,6 +245,7 @@ function printHelp() {
 
   观众参数覆盖:
     --child-area-count <数字>    儿童围观区数量
+    --elderly-passage-count <数字> 老人通道数量
     --docking-points <数字>      靠岸点数量
     --max-density <数字>         最大观众密度（人/㎡）
 
@@ -264,8 +270,8 @@ function printHelp() {
   # 从文件读取场景并输出报告
   npm run assess -- --input ./scenarios/stable.json --output ./report.json
 
-  # 使用场景并覆盖救援船数量
-  npm run assess -- --scenario rising --rescue-boats 5 --safety-officers 8
+  # 使用场景并覆盖救援船数量，设置老人通道
+  npm run assess -- --scenario rising --rescue-boats 5 --safety-officers 8 --elderly-passage-count 3
 
   # 从文件读取并添加禁入区
   npm run assess -- --input ./my-scenario.json \
@@ -280,9 +286,26 @@ function listScenarios() {
     console.log(`  ${key.padEnd(10)} - ${scenario.name}`);
     console.log(`              ${scenario.description}\n`);
   }
-  console.log(
-    "使用方法: npm run assess -- --scenario <场景名>\n",
-  );
+  console.log("使用方法: npm run assess -- --scenario <场景名>\n");
+}
+
+function ensureDefaults(scenario: ScenarioData): ScenarioData {
+  if (!scenario.audienceParams.elderlyPassageCount) {
+    scenario.audienceParams.elderlyPassageCount = 0;
+  }
+  if (!scenario.audienceParams.elderlyPassageLocations) {
+    scenario.audienceParams.elderlyPassageLocations = [];
+  }
+  if (!scenario.audienceParams.childAreaDensityMultipliers) {
+    scenario.audienceParams.childAreaDensityMultipliers = [];
+  }
+  if (!scenario.audienceParams.elderlyPassageWidths) {
+    scenario.audienceParams.elderlyPassageWidths = [];
+  }
+  if (!scenario.restrictedAreas) {
+    scenario.restrictedAreas = [];
+  }
+  return scenario;
 }
 
 function loadScenario(options: CliOptions): ScenarioData | null {
@@ -294,7 +317,7 @@ function loadScenario(options: CliOptions): ScenarioData | null {
       return null;
     }
     console.log(`使用内置场景: ${scenario.name}`);
-    return JSON.parse(JSON.stringify(scenario));
+    return ensureDefaults(JSON.parse(JSON.stringify(scenario)));
   }
 
   if (options.input) {
@@ -307,10 +330,7 @@ function loadScenario(options: CliOptions): ScenarioData | null {
       const content = readFileSync(inputPath, "utf-8");
       const scenario = JSON.parse(content) as ScenarioData;
       console.log(`从文件加载场景: ${inputPath}`);
-      if (!scenario.restrictedAreas) {
-        scenario.restrictedAreas = [];
-      }
-      return scenario;
+      return ensureDefaults(scenario);
     } catch (e: any) {
       console.error(`错误: 读取输入文件失败: ${e.message}`);
       return null;
@@ -367,7 +387,10 @@ function applyOverrides(
   return scenario;
 }
 
-function formatReport(report: AssessmentReport, scenario: ScenarioData): string {
+function formatReport(
+  report: AssessmentReport,
+  scenario: ScenarioData,
+): string {
   const levelLabels: Record<string, string> = {
     safe: "安全",
     caution: "注意",
@@ -387,6 +410,32 @@ function formatReport(report: AssessmentReport, scenario: ScenarioData): string 
     low: "【低】",
   };
 
+  const crowdLevelLabels: Record<string, string> = {
+    spacious: "宽松",
+    comfortable: "舒适",
+    moderate: "适中",
+    crowded: "拥挤",
+    dangerous: "危险",
+  };
+
+  const crowdLevelColors: Record<string, string> = {
+    spacious: "○",
+    comfortable: "◐",
+    moderate: "◑",
+    crowded: "◉",
+    dangerous: "●",
+  };
+
+  const categoryLabels: Record<string, { label: string; icon: string }> = {
+    postpone: { label: "一、延期建议", icon: "⏰" },
+    shorten_channel: { label: "二、缩短航道", icon: "📏" },
+    add_fence: { label: "三、增加围栏", icon: "🚧" },
+    cancel: { label: "四、取消比赛", icon: "❌" },
+    rescue: { label: "五、救援补充", icon: "🚤" },
+    personnel: { label: "六、人员配置", icon: "👥" },
+    other: { label: "七、其他建议", icon: "📋" },
+  };
+
   let output = "";
 
   output += "\n" + "=".repeat(70) + "\n";
@@ -396,7 +445,7 @@ function formatReport(report: AssessmentReport, scenario: ScenarioData): string 
   output += `场景描述: ${scenario.description}\n\n`;
 
   output += "-".repeat(70) + "\n";
-  output += "一、逐时段风险评估\n";
+  output += "一、逐时段风险评估（全航道）\n";
   output += "-".repeat(70) + "\n\n";
 
   report.timeSlotAssessments.forEach((a) => {
@@ -410,9 +459,109 @@ function formatReport(report: AssessmentReport, scenario: ScenarioData): string 
     }
   });
 
-  output += "\n";
+  if (report.sectionAssessments && report.sectionAssessments.length > 0) {
+    output += "\n";
+    output += "-".repeat(70) + "\n";
+    output += "二、分河段可开赛时间窗口\n";
+    output += "-".repeat(70) + "\n\n";
+
+    report.sectionAssessments.forEach((sec) => {
+      const section = sec.section;
+      output += `  ▶ ${section.name}（${section.startMeter}m-${section.endMeter}m）\n`;
+      output += `    航道系数: 宽×${section.widthMultiplier.toFixed(2)} 深×${section.depthMultiplier.toFixed(2)} 流×${section.flowMultiplier.toFixed(2)}\n`;
+      if (section.notes) {
+        output += `    备注: ${section.notes}\n`;
+      }
+
+      if (sec.availableTimeWindows.length > 0) {
+        output += `    ✅ 可开赛时间窗口:\n`;
+        sec.availableTimeWindows.forEach((tw, idx) => {
+          const twIcon = levelColors[tw.riskLevel];
+          const twLabel = levelLabels[tw.riskLevel];
+          output += `       ${idx + 1}. ${tw.startTime}-${tw.endTime}  ${twIcon} ${twLabel}（评分: ${tw.overallScore}）\n`;
+          if (tw.conditions.length > 0) {
+            tw.conditions.forEach((c) => {
+              output += `          ⚠ ${c}\n`;
+            });
+          }
+        });
+      } else {
+        output += `    ❌ 无安全开赛时段，建议取消该河段或延期\n`;
+      }
+      output += "\n";
+    });
+  }
+
   output += "-".repeat(70) + "\n";
-  output += "二、核心结论\n";
+  output += `${report.sectionAssessments ? "三" : "二"}、儿童围观区 & 老人通道 拥挤评估\n`;
+  output += "-".repeat(70) + "\n\n";
+
+  const childAreas = report.areaCrowdAssessments.filter(
+    (a) => a.areaType === "child",
+  );
+  const elderlyPassages = report.areaCrowdAssessments.filter(
+    (a) => a.areaType === "elderly",
+  );
+
+  if (childAreas.length > 0) {
+    output += `  👶 儿童围观区（${childAreas.length} 处）:\n`;
+    childAreas.forEach((area) => {
+      const crowdIcon = crowdLevelColors[area.crowdLevel];
+      const crowdLabel = crowdLevelLabels[area.crowdLevel];
+      output += `    ${crowdIcon} ${area.areaName.padEnd(20)} 拥挤指数: ${area.densityScore.toString().padStart(3)} / 100 [${crowdLabel}]\n`;
+      output += `       建议: ${area.recommendedAction}\n`;
+    });
+    output += "\n";
+  }
+
+  if (elderlyPassages.length > 0) {
+    output += `  👴 老人绿色通道（${elderlyPassages.length} 条）:\n`;
+    elderlyPassages.forEach((area) => {
+      const crowdIcon = crowdLevelColors[area.crowdLevel];
+      const crowdLabel = crowdLevelLabels[area.crowdLevel];
+      output += `    ${crowdIcon} ${area.areaName.padEnd(20)} 拥挤指数: ${area.densityScore.toString().padStart(3)} / 100 [${crowdLabel}]\n`;
+      output += `       建议: ${area.recommendedAction}\n`;
+    });
+    output += "\n";
+  }
+
+  output += "-".repeat(70) + "\n";
+  const rescueSectionNum = report.sectionAssessments
+    ? childAreas.length + elderlyPassages.length > 0
+      ? "四"
+      : "三"
+    : childAreas.length + elderlyPassages.length > 0
+      ? "三"
+      : "二";
+  output += `${rescueSectionNum}、救援船配置缺口分析\n`;
+  output += "-".repeat(70) + "\n\n";
+
+  const rg = report.rescueGap;
+  output += `  总需求: ${rg.required} 艘（每500米1艘）\n`;
+  output += `  现有配置: ${rg.available} 艘\n`;
+  if (rg.deficit > 0) {
+    output += `  ❗ 总缺口: ${rg.deficit} 艘\n`;
+  } else {
+    output += `  ✅ 救援船配置充足\n`;
+  }
+  output += "\n";
+
+  if (rg.perSectionGaps.length > 0) {
+    output += `  分河段缺口:\n`;
+    rg.perSectionGaps.forEach((gap) => {
+      const gapStatus = gap.deficit > 0 ? `❗缺${gap.deficit}艘` : "✅充足";
+      output += `    • ${gap.sectionName.padEnd(14)} 需${gap.required}艘 / 配${gap.available}艘 ${gapStatus}\n`;
+    });
+    output += "\n";
+  }
+
+  output += "-".repeat(70) + "\n";
+  const coreSectionNum = report.sectionAssessments
+    ? "五"
+    : childAreas.length + elderlyPassages.length > 0
+      ? "四"
+      : "三";
+  output += `${coreSectionNum}、核心结论\n`;
   output += "-".repeat(70) + "\n\n";
 
   output += `  建议开赛时间: ${report.suggestedStartTime}\n`;
@@ -443,16 +592,43 @@ function formatReport(report: AssessmentReport, scenario: ScenarioData): string 
   }
 
   output += "-".repeat(70) + "\n";
-  output += "三、优化建议\n";
+  const recSectionNum = report.sectionAssessments
+    ? "六"
+    : childAreas.length + elderlyPassages.length > 0
+      ? "五"
+      : "四";
+  output += `${recSectionNum}、分类优化建议\n`;
   output += "-".repeat(70) + "\n\n";
 
-  report.recommendations.forEach((rec) => {
-    output += `  ${priorityLabels[rec.priority]} ${rec.content}\n`;
+  const categoryOrder: Array<keyof typeof report.categorizedRecommendations> = [
+    "cancel",
+    "postpone",
+    "shorten_channel",
+    "add_fence",
+    "rescue",
+    "personnel",
+    "other",
+  ];
+
+  categoryOrder.forEach((catKey) => {
+    const catRecs = report.categorizedRecommendations[catKey];
+    if (catRecs && catRecs.length > 0) {
+      const catInfo = categoryLabels[catKey];
+      output += `  ${catInfo.icon} ${catInfo.label}（${catRecs.length}条）:\n`;
+      catRecs.forEach((rec) => {
+        output += `    ${priorityLabels[rec.priority]} ${rec.content}\n`;
+      });
+      output += "\n";
+    }
   });
 
-  output += "\n";
   output += "-".repeat(70) + "\n";
-  output += "四、输入参数摘要\n";
+  const paramsSectionNum = report.sectionAssessments
+    ? "七"
+    : childAreas.length + elderlyPassages.length > 0
+      ? "六"
+      : "五";
+  output += `${paramsSectionNum}、输入参数摘要\n`;
   output += "-".repeat(70) + "\n\n";
 
   const cp = scenario.channelParams;
@@ -460,7 +636,11 @@ function formatReport(report: AssessmentReport, scenario: ScenarioData): string 
   const ap = scenario.audienceParams;
 
   output += "  航道与船型参数:\n";
-  output += `    航道: ${cp.channelWidth}m × ${cp.channelDepth}m, 长度 ${pp.channelLength}m\n`;
+  output += `    航道: ${cp.channelWidth}m × ${cp.channelDepth}m, 长度 ${pp.channelLength}m`;
+  if (cp.sections && cp.sections.length > 0) {
+    output += `（分 ${cp.sections.length} 段）`;
+  }
+  output += "\n";
   output += `    龙舟: ${cp.boatLength}m × ${cp.boatWidth}m, 吃水 ${cp.boatDraft}m${cp.isOldCedar ? " (老杉木)" : ""}\n`;
   output += `    共 ${pp.boatCount} 艘龙舟, ${pp.totalParticipants} 名参赛人员\n\n`;
 
@@ -468,7 +648,7 @@ function formatReport(report: AssessmentReport, scenario: ScenarioData): string 
   output += `    救援船 ${pp.rescueBoats} 艘, 安全员 ${pp.safetyOfficers} 名\n\n`;
 
   output += "  观众配置:\n";
-  output += `    儿童区 ${ap.childAreaCount} 处, 靠岸点 ${ap.dockingPoints} 个, 最大密度 ${ap.maxDensity} 人/㎡\n\n`;
+  output += `    儿童区 ${ap.childAreaCount} 处, 老人通道 ${ap.elderlyPassageCount || 0} 条, 靠岸点 ${ap.dockingPoints} 个, 最大密度 ${ap.maxDensity} 人/㎡\n\n`;
 
   output += "=".repeat(70) + "\n";
   output += "  评估结果仅供参考，请结合实际情况综合判断\n";

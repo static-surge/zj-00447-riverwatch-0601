@@ -63,7 +63,39 @@
     "boatLength": 20,
     "boatWidth": 1.6,
     "boatDraft": 0.7,
-    "isOldCedar": true
+    "isOldCedar": true,
+    "sections": [
+      {
+        "id": "sec-1",
+        "name": "上游起点段",
+        "startMeter": 0,
+        "endMeter": 600,
+        "widthMultiplier": 0.95,
+        "depthMultiplier": 0.9,
+        "flowMultiplier": 1.05,
+        "notes": "起点区观众密集"
+      },
+      {
+        "id": "sec-2",
+        "name": "中游观景段",
+        "startMeter": 600,
+        "endMeter": 1400,
+        "widthMultiplier": 0.9,
+        "depthMultiplier": 1.0,
+        "flowMultiplier": 1.0,
+        "notes": "观景区人群最集中"
+      },
+      {
+        "id": "sec-3",
+        "name": "下游终点段",
+        "startMeter": 1400,
+        "endMeter": 2000,
+        "widthMultiplier": 1.0,
+        "depthMultiplier": 1.1,
+        "flowMultiplier": 0.95,
+        "notes": "终点区人员密集，疏散压力大"
+      }
+    ]
   },
   "personnelParams": {
     "totalParticipants": 160,
@@ -75,6 +107,10 @@
   "audienceParams": {
     "childAreaCount": 3,
     "childAreaLocations": ["上游起点区", "中游观景区", "下游终点区"],
+    "childAreaDensityMultipliers": [1.5, 1.8, 1.6],
+    "elderlyPassageCount": 3,
+    "elderlyPassageLocations": ["北岸主通道", "中游观景区通道", "南岸疏散通道"],
+    "elderlyPassageWidths": [2.0, 1.5, 1.8],
     "dockingPoints": 6,
     "maxDensity": 1.2
   },
