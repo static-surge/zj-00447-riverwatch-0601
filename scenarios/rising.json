@@ -1,0 +1,104 @@
+{
+  "name": "雨后上涨",
+  "description": "连续降雨后水位上涨、流速加快的风险场景",
+  "timeSlots": [
+    {
+      "id": "1",
+      "time": "07:00-08:00",
+      "waterLevel": 4.0,
+      "flowRate": 2.5,
+      "rainfall": 8,
+      "windForce": 3,
+      "audienceDensity": 0.2
+    },
+    {
+      "id": "2",
+      "time": "08:00-09:00",
+      "waterLevel": 4.3,
+      "flowRate": 2.8,
+      "rainfall": 12,
+      "windForce": 4,
+      "audienceDensity": 0.3
+    },
+    {
+      "id": "3",
+      "time": "09:00-10:00",
+      "waterLevel": 4.6,
+      "flowRate": 3.2,
+      "rainfall": 15,
+      "windForce": 5,
+      "audienceDensity": 0.25
+    },
+    {
+      "id": "4",
+      "time": "10:00-11:00",
+      "waterLevel": 4.8,
+      "flowRate": 3.5,
+      "rainfall": 10,
+      "windForce": 5,
+      "audienceDensity": 0.2
+    },
+    {
+      "id": "5",
+      "time": "13:00-14:00",
+      "waterLevel": 4.5,
+      "flowRate": 2.8,
+      "rainfall": 3,
+      "windForce": 4,
+      "audienceDensity": 0.35
+    },
+    {
+      "id": "6",
+      "time": "14:00-15:00",
+      "waterLevel": 4.2,
+      "flowRate": 2.2,
+      "rainfall": 0,
+      "windForce": 3,
+      "audienceDensity": 0.4
+    },
+    {
+      "id": "7",
+      "time": "15:00-16:00",
+      "waterLevel": 4.0,
+      "flowRate": 1.8,
+      "rainfall": 0,
+      "windForce": 2,
+      "audienceDensity": 0.45
+    }
+  ],
+  "channelParams": {
+    "channelWidth": 55,
+    "channelDepth": 2.5,
+    "boatLength": 18,
+    "boatWidth": 1.5,
+    "boatDraft": 0.6,
+    "isOldCedar": true
+  },
+  "personnelParams": {
+    "totalParticipants": 100,
+    "boatCount": 5,
+    "rescueBoats": 2,
+    "channelLength": 1500,
+    "safetyOfficers": 3
+  },
+  "audienceParams": {
+    "childAreaCount": 2,
+    "childAreaLocations": ["上游观礼台", "下游终点区"],
+    "dockingPoints": 3,
+    "maxDensity": 0.45
+  },
+  "restrictedAreas": [
+    {
+      "id": "ra-rising-1",
+      "name": "湍急区",
+      "location": "中游500-800米",
+      "reason": "水流湍急，救援困难"
+    },
+    {
+      "id": "ra-rising-2",
+      "name": "水位上涨区",
+      "location": "全航道",
+      "reason": "水位持续上涨，需随时监测"
+    }
+  ]
+}

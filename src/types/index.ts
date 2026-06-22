@@ -25,6 +25,13 @@ export interface PersonnelParams {
   safetyOfficers: number;
 }
 
+export interface RestrictedArea {
+  id: string;
+  name: string;
+  location: string;
+  reason: string;
+}
+
 export interface AudienceParams {
   childAreaCount: number;
   childAreaLocations: string[];
@@ -74,6 +81,7 @@ export interface ScenarioData {
   channelParams: ChannelParams;
   personnelParams: PersonnelParams;
   audienceParams: AudienceParams;
+  restrictedAreas: RestrictedArea[];
 }
 
 export const RISK_LEVEL_CONFIG: Record<

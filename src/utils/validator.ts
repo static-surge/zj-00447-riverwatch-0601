@@ -3,6 +3,7 @@ import type {
   ChannelParams,
   PersonnelParams,
   AudienceParams,
+  RestrictedArea,
 } from "../types";
 
 export interface ValidationResult {
@@ -168,17 +169,40 @@ export function validateAudienceParams(
   return { valid: errors.length === 0, errors, warnings };
 }
 
+export function validateRestrictedAreas(
+  areas: RestrictedArea[],
+): ValidationResult {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+
+  areas.forEach((area, index) => {
+    if (!area.name || area.name.trim() === "") {
+      errors.push(`禁入区 ${index + 1}：名称不能为空`);
+    }
+    if (!area.location || area.location.trim() === "") {
+      warnings.push(`禁入区「${area.name}」：位置信息不完整`);
+    }
+    if (!area.reason || area.reason.trim() === "") {
+      warnings.push(`禁入区「${area.name}」：禁入原因不完整`);
+    }
+  });
+
+  return { valid: errors.length === 0, errors, warnings };
+}
+
 export function validateAllData(
   timeSlots: TimeSlotData[],
   channelParams: ChannelParams,
   personnelParams: PersonnelParams,
   audienceParams: AudienceParams,
+  restrictedAreas: RestrictedArea[] = [],
 ): ValidationResult {
   const results = [
     validateTimeSlotData(timeSlots),
     validateChannelParams(channelParams),
     validatePersonnelParams(personnelParams),
     validateAudienceParams(audienceParams),
+    validateRestrictedAreas(restrictedAreas),
   ];
 
   return {

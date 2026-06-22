@@ -1,0 +1,89 @@
+{
+  "name": "平稳水位",
+  "description": "水位稳定、天气晴好、观众有序的理想场景",
+  "timeSlots": [
+    {
+      "id": "1",
+      "time": "08:00-09:00",
+      "waterLevel": 3.2,
+      "flowRate": 1.2,
+      "rainfall": 0,
+      "windForce": 2,
+      "audienceDensity": 0.3
+    },
+    {
+      "id": "2",
+      "time": "09:00-10:00",
+      "waterLevel": 3.3,
+      "flowRate": 1.3,
+      "rainfall": 0,
+      "windForce": 2,
+      "audienceDensity": 0.4
+    },
+    {
+      "id": "3",
+      "time": "10:00-11:00",
+      "waterLevel": 3.3,
+      "flowRate": 1.4,
+      "rainfall": 0,
+      "windForce": 3,
+      "audienceDensity": 0.5
+    },
+    {
+      "id": "4",
+      "time": "13:00-14:00",
+      "waterLevel": 3.4,
+      "flowRate": 1.3,
+      "rainfall": 0,
+      "windForce": 3,
+      "audienceDensity": 0.45
+    },
+    {
+      "id": "5",
+      "time": "14:00-15:00",
+      "waterLevel": 3.4,
+      "flowRate": 1.2,
+      "rainfall": 0,
+      "windForce": 2,
+      "audienceDensity": 0.4
+    },
+    {
+      "id": "6",
+      "time": "15:00-16:00",
+      "waterLevel": 3.3,
+      "flowRate": 1.1,
+      "rainfall": 0,
+      "windForce": 2,
+      "audienceDensity": 0.35
+    }
+  ],
+  "channelParams": {
+    "channelWidth": 60,
+    "channelDepth": 2.5,
+    "boatLength": 18,
+    "boatWidth": 1.5,
+    "boatDraft": 0.6,
+    "isOldCedar": true
+  },
+  "personnelParams": {
+    "totalParticipants": 120,
+    "boatCount": 6,
+    "rescueBoats": 4,
+    "channelLength": 1500,
+    "safetyOfficers": 5
+  },
+  "audienceParams": {
+    "childAreaCount": 1,
+    "childAreaLocations": ["上游观礼台右侧"],
+    "dockingPoints": 4,
+    "maxDensity": 0.5
+  },
+  "restrictedAreas": [
+    {
+      "id": "ra-stable-1",
+      "name": "上游浅滩",
+      "location": "起点上游200米",
+      "reason": "水深不足，易发生搁浅"
+    }
+  ]
+}

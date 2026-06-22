@@ -1,0 +1,95 @@
+{
+  "name": "观众过密",
+  "description": "节假日观众暴增、岸边拥挤的高风险场景",
+  "timeSlots": [
+    {
+      "id": "1",
+      "time": "08:00-09:00",
+      "waterLevel": 3.5,
+      "flowRate": 1.5,
+      "rainfall": 0,
+      "windForce": 2,
+      "audienceDensity": 0.6
+    },
+    {
+      "id": "2",
+      "time": "09:00-10:00",
+      "waterLevel": 3.6,
+      "flowRate": 1.6,
+      "rainfall": 0,
+      "windForce": 2,
+      "audienceDensity": 0.9
+    },
+    {
+      "id": "3",
+      "time": "10:00-11:00",
+      "waterLevel": 3.6,
+      "flowRate": 1.7,
+      "rainfall": 0,
+      "windForce": 3,
+      "audienceDensity": 1.2
+    },
+    {
+      "id": "4",
+      "time": "13:00-14:00",
+      "waterLevel": 3.7,
+      "flowRate": 1.6,
+      "rainfall": 2,
+      "windForce": 3,
+      "audienceDensity": 1.0
+    },
+    {
+      "id": "5",
+      "time": "14:00-15:00",
+      "waterLevel": 3.7,
+      "flowRate": 1.5,
+      "rainfall": 5,
+      "windForce": 4,
+      "audienceDensity": 0.85
+    },
+    {
+      "id": "6",
+      "time": "15:00-16:00",
+      "waterLevel": 3.6,
+      "flowRate": 1.4,
+      "rainfall": 0,
+      "windForce": 3,
+      "audienceDensity": 0.7
+    }
+  ],
+  "channelParams": {
+    "channelWidth": 50,
+    "channelDepth": 2.5,
+    "boatLength": 20,
+    "boatWidth": 1.6,
+    "boatDraft": 0.7,
+    "isOldCedar": true
+  },
+  "personnelParams": {
+    "totalParticipants": 160,
+    "boatCount": 8,
+    "rescueBoats": 3,
+    "channelLength": 2000,
+    "safetyOfficers": 4
+  },
+  "audienceParams": {
+    "childAreaCount": 3,
+    "childAreaLocations": ["上游起点区", "中游观景区", "下游终点区"],
+    "dockingPoints": 6,
+    "maxDensity": 1.2
+  },
+  "restrictedAreas": [
+    {
+      "id": "ra-crowded-1",
+      "name": "拥挤靠岸点",
+      "location": "中游观景区靠岸点",
+      "reason": "观众密度过大，易发生踩踏"
+    },
+    {
+      "id": "ra-crowded-2",
+      "name": "儿童缓冲区",
+      "location": "下游终点区儿童区前沿",
+      "reason": "儿童占比高，需设置隔离带"
+    }
+  ]
+}

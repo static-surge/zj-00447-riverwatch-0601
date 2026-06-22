@@ -80,6 +80,14 @@ export const stableScenario: ScenarioData = {
     dockingPoints: 4,
     maxDensity: 0.5,
   },
+  restrictedAreas: [
+    {
+      id: "ra-stable-1",
+      name: "上游浅滩",
+      location: "起点上游200米",
+      reason: "水深不足，易发生搁浅",
+    },
+  ],
 };
 
 export const risingScenario: ScenarioData = {
@@ -171,6 +179,20 @@ export const risingScenario: ScenarioData = {
     dockingPoints: 3,
     maxDensity: 0.45,
   },
+  restrictedAreas: [
+    {
+      id: "ra-rising-1",
+      name: "湍急区",
+      location: "中游500-800米",
+      reason: "水流湍急，救援困难",
+    },
+    {
+      id: "ra-rising-2",
+      name: "水位上涨区",
+      location: "全航道",
+      reason: "水位持续上涨，需随时监测",
+    },
+  ],
 };
 
 export const crowdedScenario: ScenarioData = {
@@ -253,6 +275,20 @@ export const crowdedScenario: ScenarioData = {
     dockingPoints: 6,
     maxDensity: 1.2,
   },
+  restrictedAreas: [
+    {
+      id: "ra-crowded-1",
+      name: "拥挤靠岸点",
+      location: "中游观景区靠岸点",
+      reason: "观众密度过大，易发生踩踏",
+    },
+    {
+      id: "ra-crowded-2",
+      name: "儿童缓冲区",
+      location: "下游终点区儿童区前沿",
+      reason: "儿童占比高，需设置隔离带",
+    },
+  ],
 };
 
 export const scenarios = {

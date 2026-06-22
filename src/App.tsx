@@ -77,6 +77,7 @@ function App() {
       channelParams,
       personnelParams,
       audienceParams,
+      [],
     );
     setValidation(validationResult);
 
@@ -92,6 +93,7 @@ function App() {
         channelParams,
         personnelParams,
         audienceParams,
+        [],
       );
       setReport(reportResult);
       setIsEvaluating(false);

@@ -8,6 +8,7 @@ import type {
   RiskDimensionScores,
   RiskLevel,
   Recommendation,
+  RestrictedArea,
 } from "../types";
 import { DIMENSION_WEIGHTS } from "../types";
 
@@ -313,6 +314,7 @@ export function generateRecommendations(
   assessments: RiskAssessment[],
   personnelParams: PersonnelParams,
   audienceParams: AudienceParams,
+  restrictedAreas: RestrictedArea[] = [],
 ): Recommendation[] {
   const recommendations: Recommendation[] = [];
 
@@ -405,6 +407,19 @@ export function generateRecommendations(
     });
   }
 
+  if (restrictedAreas.length > 0) {
+    recommendations.push({
+      priority: "high",
+      content: `预置 ${restrictedAreas.length} 处禁入区（${restrictedAreas.map((a) => a.name).join("、")}），需设置明显警示标识`,
+    });
+    restrictedAreas.forEach((area) => {
+      recommendations.push({
+        priority: "medium",
+        content: `禁入区「${area.name}」${area.location}：${area.reason}`,
+      });
+    });
+  }
+
   return recommendations;
 }
 
@@ -413,6 +428,7 @@ export function generateReport(
   channelParams: ChannelParams,
   personnelParams: PersonnelParams,
   audienceParams: AudienceParams,
+  restrictedAreas: RestrictedArea[] = [],
 ): AssessmentReport {
   const timeSlotAssessments: RiskAssessment[] = timeSlots.map((slot, index) =>
     assessTimeSlot(
@@ -446,25 +462,32 @@ export function generateReport(
     requiredOfficers - personnelParams.safetyOfficers,
   );
 
-  const restrictedAreas: string[] = [];
+  const dynamicRestrictedAreas: string[] = [];
   timeSlotAssessments.forEach((assessment) => {
     if (assessment.riskLevel === "danger") {
-      restrictedAreas.push(`${assessment.timeSlot} 全时段禁航`);
+      dynamicRestrictedAreas.push(`${assessment.timeSlot} 全时段禁航`);
     }
     if (assessment.dimensions.channel > 60) {
-      restrictedAreas.push("航道狭窄区域禁止并行");
+      dynamicRestrictedAreas.push("航道狭窄区域禁止并行");
     }
     if (assessment.dimensions.audience > 70) {
-      restrictedAreas.push("岸边拥挤区域设置临时禁入带");
+      dynamicRestrictedAreas.push("岸边拥挤区域设置临时禁入带");
     }
   });
 
-  const uniqueRestrictedAreas = [...new Set(restrictedAreas)];
+  const presetRestrictedAreas = restrictedAreas.map(
+    (area) => `${area.name}（${area.location}）- ${area.reason}`,
+  );
+
+  const uniqueRestrictedAreas = [
+    ...new Set([...dynamicRestrictedAreas, ...presetRestrictedAreas]),
+  ];
 
   const recommendations = generateRecommendations(
     timeSlotAssessments,
     personnelParams,
     audienceParams,
+    restrictedAreas,
   );
 
   return {
