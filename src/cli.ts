@@ -9,7 +9,7 @@ import type {
   RestrictedArea,
 } from "./types";
 import { generateReport } from "./utils/assessment";
-import { validateAllData } from "./utils/validator";
+import { validateAllData, applyQualitiesToSlots } from "./utils/validator";
 import {
   stableScenario,
   risingScenario,
@@ -591,6 +591,34 @@ function formatReport(
     output += "\n";
   }
 
+  if (report.dataQualitySummary) {
+    const dq = report.dataQualitySummary;
+    const dqRatingLabels: Record<string, { label: string; icon: string }> = {
+      excellent: { label: "优秀", icon: "✅" },
+      good: { label: "良好（有少量异常）", icon: "🟡" },
+      poor: { label: "较差（含非法/异常）", icon: "🟠" },
+      critical: { label: "危险（含缺失数据）", icon: "🔴" },
+    };
+    const rating = dqRatingLabels[dq.overallRating];
+
+    output += "  📊 数据质量摘要:\n";
+    output += `     综合评级: ${rating.icon} ${rating.label}\n`;
+    output += `     统计: ${dq.normalCount} 项正常 / ${dq.anomalyCount} 项异常 / ${dq.invalidCount} 项非法 / ${dq.missingCount} 项缺失\n`;
+    if (dq.affectedSlots.length > 0) {
+      output += `     涉及时段: ${dq.affectedSlots.join("、")}\n`;
+    }
+    if (dq.details.length > 0) {
+      output += "     异常详情:\n";
+      dq.details.slice(0, 8).forEach((d) => {
+        output += `       - [${d.slotTime}] ${d.field}: ${d.message}\n`;
+      });
+      if (dq.details.length > 8) {
+        output += `       ... 等共 ${dq.details.length} 项\n`;
+      }
+    }
+    output += "\n";
+  }
+
   output += "-".repeat(70) + "\n";
   const recSectionNum = report.sectionAssessments
     ? "六"
@@ -701,12 +729,17 @@ function main() {
   }
 
   console.log("\n正在执行评估...");
-  const report = generateReport(
+  const qualityTaggedSlots = applyQualitiesToSlots(
     scenario.timeSlots,
+    validation.allSlotQualities,
+  );
+  const report = generateReport(
+    qualityTaggedSlots,
     scenario.channelParams,
     scenario.personnelParams,
     scenario.audienceParams,
     scenario.restrictedAreas || [],
+    validation.allDetailedAnomalies,
   );
 
   const formattedReport = formatReport(report, scenario);

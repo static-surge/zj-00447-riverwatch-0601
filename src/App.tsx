@@ -14,7 +14,11 @@ import {
   crowdedScenario,
 } from "./data/scenarios";
 import { generateReport } from "./utils/assessment";
-import { validateAllData, type ValidationResult } from "./utils/validator";
+import {
+  validateAllData,
+  applyQualitiesToSlots,
+  type ValidationResult,
+} from "./utils/validator";
 import TimeSlotForm from "./components/form/TimeSlotForm";
 import {
   ChannelForm,
@@ -84,19 +88,20 @@ function App() {
     );
     setValidation(validationResult);
 
-    if (!validationResult.valid) {
-      return;
-    }
-
     setIsEvaluating(true);
 
     setTimeout(() => {
-      const reportResult = generateReport(
+      const qualityTaggedSlots = applyQualitiesToSlots(
         timeSlots,
+        validationResult.allSlotQualities,
+      );
+      const reportResult = generateReport(
+        qualityTaggedSlots,
         channelParams,
         personnelParams,
         audienceParams,
         [],
+        validationResult.allDetailedAnomalies,
       );
       setReport(reportResult);
       setIsEvaluating(false);

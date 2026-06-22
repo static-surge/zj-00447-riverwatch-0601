@@ -1,3 +1,18 @@
+export type DataQualityStatus = "normal" | "missing" | "invalid" | "anomaly";
+
+export interface FieldQuality {
+  status: DataQualityStatus;
+  message?: string;
+}
+
+export interface TimeSlotQuality {
+  waterLevel: FieldQuality;
+  flowRate: FieldQuality;
+  rainfall: FieldQuality;
+  windForce: FieldQuality;
+  audienceDensity: FieldQuality;
+}
+
 export interface TimeSlotData {
   id: string;
   time: string;
@@ -6,6 +21,7 @@ export interface TimeSlotData {
   rainfall: number;
   windForce: number;
   audienceDensity: number;
+  _quality?: TimeSlotQuality;
 }
 
 export interface RiverSection {
@@ -18,6 +34,43 @@ export interface RiverSection {
   flowMultiplier: number;
   notes?: string;
 }
+
+export interface BoatThresholdConfig {
+  boatType: "modern" | "old_cedar";
+  label: string;
+  draftDelta: number;
+  minDepthMargin: number;
+  warnDepthMargin: number;
+  minWidthPerBoat: number;
+  warnWidthPerBoat: number;
+  additionalSafetyScore: number;
+}
+
+export const BOAT_THRESHOLD_CONFIGS: Record<
+  "modern" | "old_cedar",
+  BoatThresholdConfig
+> = {
+  modern: {
+    boatType: "modern",
+    label: "现代玻璃钢龙舟",
+    draftDelta: 0,
+    minDepthMargin: 0.3,
+    warnDepthMargin: 0.6,
+    minWidthPerBoat: 1.0,
+    warnWidthPerBoat: 2.0,
+    additionalSafetyScore: 0,
+  },
+  old_cedar: {
+    boatType: "old_cedar",
+    label: "传统老杉木龙舟",
+    draftDelta: 0.3,
+    minDepthMargin: 0.5,
+    warnDepthMargin: 0.9,
+    minWidthPerBoat: 1.2,
+    warnWidthPerBoat: 2.5,
+    additionalSafetyScore: 10,
+  },
+};
 
 export interface ChannelParams {
   channelWidth: number;
@@ -113,24 +166,60 @@ export interface RiskDimensionScores {
 
 export type RiskLevel = "safe" | "caution" | "warning" | "danger";
 
+export interface DetailedAnomaly {
+  field: string;
+  slotTime: string;
+  status: DataQualityStatus;
+  message: string;
+  rawValue?: number | null;
+}
+
 export interface RiskAssessment {
   timeSlot: string;
   overallScore: number;
   riskLevel: RiskLevel;
   dimensions: RiskDimensionScores;
   specialFactors: string[];
+  dataQuality: {
+    hasAnomaly: boolean;
+    hasMissing: boolean;
+    scoreAdjustment: number;
+    details: DetailedAnomaly[];
+  };
 }
+
+export type RiskDimensionKey =
+  | "hydrology"
+  | "weather"
+  | "channel"
+  | "personnel"
+  | "audience"
+  | "rescue"
+  | "data_quality";
 
 export interface Recommendation {
   priority: "high" | "medium" | "low";
   content: string;
   category: RecommendationCategory;
+  relatedDimension?: RiskDimensionKey;
+  relatedRiskLevel?: RiskLevel;
 }
 
 export interface SectionAssessment {
   section: RiverSection;
   timeSlotAssessments: RiskAssessment[];
   availableTimeWindows: TimeWindow[];
+}
+
+export interface DataQualitySummary {
+  totalFields: number;
+  normalCount: number;
+  missingCount: number;
+  invalidCount: number;
+  anomalyCount: number;
+  affectedSlots: string[];
+  details: DetailedAnomaly[];
+  overallRating: "excellent" | "good" | "poor" | "critical";
 }
 
 export interface AssessmentReport {
@@ -152,6 +241,7 @@ export interface AssessmentReport {
     personnel: Recommendation[];
     other: Recommendation[];
   };
+  dataQualitySummary: DataQualitySummary;
 }
 
 export type ScenarioType = "stable" | "rising" | "crowded";

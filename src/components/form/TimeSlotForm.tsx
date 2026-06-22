@@ -12,7 +12,7 @@ export default function TimeSlotForm({
 }: TimeSlotFormProps) {
   const updateSlot = (
     id: string,
-    field: keyof TimeSlotData,
+    field: keyof Omit<TimeSlotData, "_quality">,
     value: string | number,
   ) => {
     onChange(
@@ -124,7 +124,11 @@ export default function TimeSlotForm({
                   <td key={field.key} className="px-3 py-2">
                     <input
                       type={field.type}
-                      value={slot[field.key as keyof TimeSlotData]}
+                      value={
+                        slot[
+                          field.key as keyof Omit<TimeSlotData, "_quality">
+                        ] as string | number
+                      }
                       onChange={(e) => {
                         const val =
                           field.type === "number"
@@ -132,7 +136,7 @@ export default function TimeSlotForm({
                             : e.target.value;
                         updateSlot(
                           slot.id,
-                          field.key as keyof TimeSlotData,
+                          field.key as keyof Omit<TimeSlotData, "_quality">,
                           val,
                         );
                       }}
