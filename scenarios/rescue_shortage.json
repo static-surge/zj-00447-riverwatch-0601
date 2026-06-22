@@ -1,0 +1,135 @@
+{
+  "name": "救援船不足",
+  "description": "长航道但救援船配置严重不足的高风险场景",
+  "timeSlots": [
+    {
+      "id": "1",
+      "time": "08:00-09:00",
+      "waterLevel": 3.5,
+      "flowRate": 1.8,
+      "rainfall": 0,
+      "windForce": 3,
+      "audienceDensity": 0.4
+    },
+    {
+      "id": "2",
+      "time": "09:00-10:00",
+      "waterLevel": 3.6,
+      "flowRate": 1.9,
+      "rainfall": 0,
+      "windForce": 3,
+      "audienceDensity": 0.5
+    },
+    {
+      "id": "3",
+      "time": "10:00-11:00",
+      "waterLevel": 3.7,
+      "flowRate": 2.0,
+      "rainfall": 2,
+      "windForce": 4,
+      "audienceDensity": 0.55
+    },
+    {
+      "id": "4",
+      "time": "13:00-14:00",
+      "waterLevel": 3.6,
+      "flowRate": 1.9,
+      "rainfall": 0,
+      "windForce": 3,
+      "audienceDensity": 0.5
+    },
+    {
+      "id": "5",
+      "time": "14:00-15:00",
+      "waterLevel": 3.5,
+      "flowRate": 1.8,
+      "rainfall": 0,
+      "windForce": 2,
+      "audienceDensity": 0.45
+    },
+    {
+      "id": "6",
+      "time": "15:00-16:00",
+      "waterLevel": 3.4,
+      "flowRate": 1.7,
+      "rainfall": 0,
+      "windForce": 2,
+      "audienceDensity": 0.4
+    }
+  ],
+  "channelParams": {
+    "channelWidth": 60,
+    "channelDepth": 2.5,
+    "boatLength": 18,
+    "boatWidth": 1.5,
+    "boatDraft": 0.6,
+    "isOldCedar": false,
+    "sections": [
+      {
+        "id": "sec-1",
+        "name": "上游起点段",
+        "startMeter": 0,
+        "endMeter": 600,
+        "widthMultiplier": 1.0,
+        "depthMultiplier": 1.0,
+        "flowMultiplier": 1.0,
+        "notes": "起点区域"
+      },
+      {
+        "id": "sec-2",
+        "name": "中游直道段",
+        "startMeter": 600,
+        "endMeter": 1200,
+        "widthMultiplier": 1.0,
+        "depthMultiplier": 1.0,
+        "flowMultiplier": 1.1,
+        "notes": "航道中段"
+      },
+      {
+        "id": "sec-3",
+        "name": "下游终点段",
+        "startMeter": 1200,
+        "endMeter": 1800,
+        "widthMultiplier": 1.0,
+        "depthMultiplier": 1.0,
+        "flowMultiplier": 1.0,
+        "notes": "终点区域"
+      },
+      {
+        "id": "sec-4",
+        "name": "远郊延伸段",
+        "startMeter": 1800,
+        "endMeter": 2500,
+        "widthMultiplier": 0.95,
+        "depthMultiplier": 0.95,
+        "flowMultiplier": 1.05,
+        "notes": "远端航道，救援困难"
+      }
+    ]
+  },
+  "personnelParams": {
+    "totalParticipants": 160,
+    "boatCount": 8,
+    "rescueBoats": 1,
+    "channelLength": 2500,
+    "safetyOfficers": 2
+  },
+  "audienceParams": {
+    "childAreaCount": 2,
+    "childAreaLocations": ["上游起点区", "下游终点区"],
+    "childAreaDensityMultipliers": [1.3, 1.4],
+    "elderlyPassageCount": 2,
+    "elderlyPassageLocations": ["北岸主通道", "南岸疏散通道"],
+    "elderlyPassageWidths": [2.0, 1.8],
+    "dockingPoints": 4,
+    "maxDensity": 0.6
+  },
+  "restrictedAreas": [
+    {
+      "id": "ra-rescue-1",
+      "name": "远端航道",
+      "location": "1800米以外区域",
+      "reason": "救援船不足，远端救援响应时间过长"
+    }
+  ]
+}
